@@ -16,7 +16,7 @@ abstract class NotificationConsumer {
     final void run() throws Exception {
         var connection = RabbitConfig.openConnection();
         var channel = connection.createChannel();
-        RabbitConfig.declareTopology(channel);
+        RabbitConfig.declareTopology(channel, queue());
         channel.basicQos(1);
         System.out.printf("Đang chờ thông báo trên hàng đợi %s. Nhấn Ctrl+C để dừng.%n", queue());
         DeliverCallback callback = (consumerTag, delivery) -> {

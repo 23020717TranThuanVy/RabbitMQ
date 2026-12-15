@@ -13,6 +13,7 @@ final class RabbitConfig {
     static final String EMAIL_QUEUE = "course.registration.email";
     static final String FEE_QUEUE = "course.registration.fee";
     static final String TIMETABLE_QUEUE = "course.registration.timetable";
+    static final String STATISTICS_QUEUE = "course.registration.statistics";
 
     private RabbitConfig() {}
 
@@ -27,14 +28,18 @@ final class RabbitConfig {
 
     /** Queue được tạo ngay từ chương trình Đăng ký, kể cả khi consumer đang tắt. */
     static void declareTopology(Channel channel) throws IOException {
+        declareTopology(channel, System.getenv("QUEUE_NAME"));
+    }
+
+    static void declareTopology(Channel channel, String additionalQueue) throws IOException {
         channel.exchangeDeclare(EXCHANGE, BuiltinExchangeType.FANOUT, true);
         declareQueue(channel, EMAIL_QUEUE);
         declareQueue(channel, FEE_QUEUE);
         declareQueue(channel, TIMETABLE_QUEUE);
-        String override = System.getenv("QUEUE_NAME");
-        if (override != null && !override.isBlank()
-                && !override.equals(EMAIL_QUEUE) && !override.equals(FEE_QUEUE) && !override.equals(TIMETABLE_QUEUE)) {
-            declareQueue(channel, override);
+        if (additionalQueue != null && !additionalQueue.isBlank()
+                && !additionalQueue.equals(EMAIL_QUEUE) && !additionalQueue.equals(FEE_QUEUE)
+                && !additionalQueue.equals(TIMETABLE_QUEUE)) {
+            declareQueue(channel, additionalQueue);
         }
     }
 

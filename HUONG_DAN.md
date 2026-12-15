@@ -60,6 +60,16 @@ $env:QUEUE_NAME = "course.registration.shared-demo"
 
 Trong cửa sổ thứ tư, chạy Đăng ký **không đặt `QUEUE_NAME`** rồi đăng ký một môn. Cả ba consumer đang cạnh tranh trên queue `course.registration.shared-demo`; một thông báo chỉ được giao cho một consumer. Chụp cả ba cửa sổ: một cửa sổ hiện thông báo, hai cửa sổ còn lại vẫn chờ. Biến `QUEUE_NAME` chỉ áp dụng trong từng cửa sổ PowerShell; mở cửa sổ mới để quay lại cấu hình queue riêng mặc định.
 
+## Minh họa câu 4 — thêm chương trình Thống kê
+
+Mở một cửa sổ PowerShell mới và chạy consumer Thống kê:
+
+```powershell
+.\scripts\run.ps1 StatisticsProgram
+```
+
+Consumer này tự khai báo queue `course.registration.statistics` và bind queue vào exchange `course.registration`. Không cần sửa chương trình Đăng ký. Trong một cửa sổ khác, chạy Đăng ký và đăng ký vài sinh viên vào cùng một mã môn; chương trình Thống kê sẽ in sĩ số tăng dần. Chụp cửa sổ Thống kê có số sĩ số để làm minh chứng câu 4.
+
 ## Giải thích thiết kế
 
 - `course.registration` là **fanout exchange**: một lần publish được nhân đến mọi queue đã bind.
