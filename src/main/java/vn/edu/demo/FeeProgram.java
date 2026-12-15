@@ -14,7 +14,10 @@ public final class FeeProgram {
     public static void main(String[] args) throws Exception {
         long unitPrice = Long.parseLong(System.getenv().getOrDefault("PRICE_PER_CREDIT", "500000"));
         Files.createDirectories(PROCESSED_FILE.getParent());
-        Set<String> processed = new HashSet<>(Files.readAllLines(PROCESSED_FILE, StandardCharsets.UTF_8));
+        Set<String> processed = new HashSet<>();
+        if (Files.exists(PROCESSED_FILE)) {
+            processed.addAll(Files.readAllLines(PROCESSED_FILE, StandardCharsets.UTF_8));
+        }
         System.out.printf("Đơn giá hiện tại: %,d đồng/tín chỉ.%n", unitPrice);
         new NotificationConsumer() {
             @Override protected String queue() { return RabbitConfig.FEE_QUEUE; }
