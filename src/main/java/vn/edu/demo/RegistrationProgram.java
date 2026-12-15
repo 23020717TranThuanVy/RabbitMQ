@@ -52,8 +52,12 @@ public final class RegistrationProgram {
                                     n.studentId(), n.courseId(), n.credits(), n.notificationId());
                         }
                         System.out.print("Chọn số thông báo: ");
-                        int index = Integer.parseInt(scanner.nextLine().trim()) - 1;
-                        NotificationPublisher.publish(channel, history.get(index));
+                        int selected = Integer.parseInt(scanner.nextLine().trim());
+                        if (selected < 1 || selected > history.size()) {
+                            System.out.println("Số lựa chọn không hợp lệ. Hãy chọn một số trong danh sách.");
+                            continue;
+                        }
+                        NotificationPublisher.publish(channel, history.get(selected - 1));
                     }
                 } else {
                     System.out.println("Lựa chọn không hợp lệ.");
