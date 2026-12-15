@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $true, Position = 0)]
-    [ValidateSet("RegistrationProgram", "EmailProgram", "FeeProgram", "TimetableProgram")]
+    [ValidateSet("RegistrationProgram", "EmailProgram", "FeeProgram", "TimetableProgram", "StatisticsProgram")]
     [string]$Program
 )
 
