@@ -39,6 +39,27 @@ Nhập môn ở chương trình Đăng ký; ba chương trình còn lại sẽ i
 
 Để kiểm tra câu 3, khởi động các chương trình ít nhất một lần để topology (exchange và các queue) được tạo, sau đó dừng Học phí bằng Ctrl+C. Đăng ký năm môn rồi khởi động lại Học phí. Queue bền vững giữ các thông báo trong lúc consumer tắt. Mỗi thông báo có ID riêng; chương trình Học phí lưu các ID đã tính vào `data/processed-notifications.txt` để bỏ qua khi cùng một thông báo được gửi lại.
 
+## Minh họa câu 2 — ba consumer dùng chung một queue
+
+Dừng các consumer đang chạy. Mở ba cửa sổ PowerShell riêng; trong mỗi cửa sổ đặt cùng `QUEUE_NAME` rồi chạy một chương trình:
+
+```powershell
+$env:QUEUE_NAME = "course.registration.shared-demo"
+.\scripts\run.ps1 EmailProgram
+```
+
+```powershell
+$env:QUEUE_NAME = "course.registration.shared-demo"
+.\scripts\run.ps1 FeeProgram
+```
+
+```powershell
+$env:QUEUE_NAME = "course.registration.shared-demo"
+.\scripts\run.ps1 TimetableProgram
+```
+
+Trong cửa sổ thứ tư, chạy Đăng ký **không đặt `QUEUE_NAME`** rồi đăng ký một môn. Cả ba consumer đang cạnh tranh trên queue `course.registration.shared-demo`; một thông báo chỉ được giao cho một consumer. Chụp cả ba cửa sổ: một cửa sổ hiện thông báo, hai cửa sổ còn lại vẫn chờ. Biến `QUEUE_NAME` chỉ áp dụng trong từng cửa sổ PowerShell; mở cửa sổ mới để quay lại cấu hình queue riêng mặc định.
+
 ## Giải thích thiết kế
 
 - `course.registration` là **fanout exchange**: một lần publish được nhân đến mọi queue đã bind.

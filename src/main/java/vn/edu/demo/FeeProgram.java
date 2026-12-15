@@ -20,7 +20,7 @@ public final class FeeProgram {
         }
         System.out.printf("Đơn giá hiện tại: %,d đồng/tín chỉ.%n", unitPrice);
         new NotificationConsumer() {
-            @Override protected String queue() { return RabbitConfig.FEE_QUEUE; }
+            @Override protected String queue() { return RabbitConfig.consumerQueue(RabbitConfig.FEE_QUEUE); }
             @Override protected void handle(Notification n) throws Exception {
                 if (!processed.add(n.notificationId())) {
                     System.out.printf("Bỏ qua thông báo trùng %s, không cộng học phí lần nữa.%n", n.notificationId());

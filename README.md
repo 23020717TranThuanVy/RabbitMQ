@@ -1,7 +1,7 @@
 # Bài tập: Thông báo đăng ký môn
 
-**Họ và tên:** …………………………………………  
-**Lớp:** …………………………………………
+**Họ và tên:** Trần Thuận Vy
+**MSSV:** 23020717
 
 > Lưu ảnh chụp vào thư mục `evidence` cạnh file này, dùng đúng tên ảnh trong từng mục. Markdown sẽ hiển thị ảnh ngay bên dưới câu trả lời.
 

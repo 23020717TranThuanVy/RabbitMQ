@@ -31,6 +31,16 @@ final class RabbitConfig {
         declareQueue(channel, EMAIL_QUEUE);
         declareQueue(channel, FEE_QUEUE);
         declareQueue(channel, TIMETABLE_QUEUE);
+        String override = System.getenv("QUEUE_NAME");
+        if (override != null && !override.isBlank()
+                && !override.equals(EMAIL_QUEUE) && !override.equals(FEE_QUEUE) && !override.equals(TIMETABLE_QUEUE)) {
+            declareQueue(channel, override);
+        }
+    }
+
+    static String consumerQueue(String defaultQueue) {
+        String override = System.getenv("QUEUE_NAME");
+        return override == null || override.isBlank() ? defaultQueue : override;
     }
 
     private static void declareQueue(Channel channel, String queue) throws IOException {
