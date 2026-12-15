@@ -70,6 +70,16 @@ Mở một cửa sổ PowerShell mới và chạy consumer Thống kê:
 
 Consumer này tự khai báo queue `course.registration.statistics` và bind queue vào exchange `course.registration`. Không cần sửa chương trình Đăng ký. Trong một cửa sổ khác, chạy Đăng ký và đăng ký vài sinh viên vào cùng một mã môn; chương trình Thống kê sẽ in sĩ số tăng dần. Chụp cửa sổ Thống kê có số sĩ số để làm minh chứng câu 4.
 
+## Minh họa câu 5 — gửi lại cùng một thông báo
+
+Mở Học phí trong một PowerShell mới, không đặt `QUEUE_NAME`:
+
+```powershell
+.\scripts\run.ps1 FeeProgram
+```
+
+Trong một cửa sổ khác, chạy Đăng ký, chọn `1` và đăng ký một môn. Chờ Học phí in tổng tiền cùng mã thông báo. Trong Đăng ký, chọn `2`, tìm thông báo vừa tạo ở cuối danh sách và chọn số thứ tự của nó. Lần gửi lại giữ nguyên `notificationId`; Học phí sẽ in thông báo bỏ qua ID trùng, không tính tổng tiền lần hai. Chụp hai cửa sổ cạnh nhau sao mã thông báo giống nhau và lần gửi lại bị bỏ qua.
+
 ## Giải thích thiết kế
 
 - `course.registration` là **fanout exchange**: một lần publish được nhân đến mọi queue đã bind.
