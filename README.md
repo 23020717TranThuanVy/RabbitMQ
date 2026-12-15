@@ -1,61 +1,46 @@
-# Bài tập: thông báo đăng ký môn (Java + RabbitMQ)
+# Bài tập: Thông báo đăng ký môn
 
-Dự án mô phỏng Publisher–Subscriber bằng bốn chương trình Java chạy riêng: Đăng ký, Email, Học phí và Thời khóa biểu.
+**Họ và tên:** …………………………………………  
+**Lớp:** …………………………………………
 
-## Bước 1 — Chạy RabbitMQ
+> Lưu ảnh chụp vào thư mục `evidence` cạnh file này, dùng đúng tên ảnh trong từng mục. Markdown sẽ hiển thị ảnh ngay bên dưới câu trả lời.
 
-Cài Docker Desktop, mở PowerShell tại thư mục dự án rồi chạy:
+## Câu 1. Đăng ký một môn thì Email, Học phí và Thời khóa biểu có đều nhận được thông báo không?
 
-```powershell
-docker compose up -d
-```
+Có. Chương trình Đăng ký gửi thông báo đến fanout exchange. Exchange chuyển một bản đến từng queue đã bind: Email, Học phí và Thời khóa biểu. Vì vậy, cả ba chương trình đều nhận cùng một thông báo nếu các queue đã được tạo và bind trước khi gửi.
 
-RabbitMQ lắng nghe ở `localhost:5672`; trang quản trị là <http://localhost:15672> (tài khoản `guest`, mật khẩu `guest`). Dữ liệu broker được giữ trong volume Docker.
+**Minh chứng:** Chụp ba cửa sổ consumer cùng hiện một mã thông báo sau khi đăng ký một môn.
 
-## Bước 2 — Biên dịch
+![Minh chứng câu 1](evidence/cau-1.png)
 
-Cần JDK 17 trở lên và Maven:
+## Câu 2. Nếu cả ba chương trình cùng đọc một hàng đợi thì chuyện gì xảy ra? Vì sao?
 
-```powershell
-mvn compile
-```
+RabbitMQ xem các consumer trên cùng một queue là nhóm cạnh tranh. Mỗi thông báo được giao cho một consumer trong nhóm, nên không đảm bảo cả ba chương trình cùng nhận. Muốn mọi chương trình nhận thông báo, cần tạo một queue riêng cho mỗi chương trình và bind cả ba queue vào fanout exchange.
 
-## Bước 3 — Mở bốn cửa sổ PowerShell
+**Minh chứng:** Chụp thử nghiệm nhiều consumer cùng đọc một queue, hoặc trang RabbitMQ cho thấy các queue riêng được bind vào exchange.
 
-Trong mỗi cửa sổ, chạy một chương trình từ thư mục dự án:
+![Minh chứng câu 2](evidence/cau-2.png)
 
-Script `scripts/run.ps1` tự đặt terminal về UTF-8 để hiển thị tiếng Việt đúng. Chạy mỗi lệnh trong một cửa sổ riêng:
+## Câu 3. Tắt Học phí, đăng ký 5 môn rồi bật lại: Học phí có nhận đủ 5 không? Nếu mất thì sửa thế nào?
 
-```powershell
-.\scripts\run.ps1 EmailProgram
-.\scripts\run.ps1 FeeProgram
-.\scripts\run.ps1 TimetableProgram
-.\scripts\run.ps1 RegistrationProgram
-```
+Có, nếu queue Học phí đã được tạo trước khi tắt chương trình và RabbitMQ vẫn giữ dữ liệu. Queue cần durable, thông báo cần persistent và chương trình gửi nên dùng publisher confirms. Khi Học phí bật lại, RabbitMQ giao các thông báo đang chờ cho consumer. Nếu queue chưa tồn tại lúc gửi hoặc broker mất dữ liệu thì thông báo có thể mất.
 
-Nhập môn ở chương trình Đăng ký; ba chương trình còn lại sẽ in thông báo của mình. Chọn `2` trong chương trình Đăng ký để phát lại thông báo cũ. Mã thông báo gốc được giữ trong `data/notifications.jsonl`, nên có thể phát lại sau khi khởi động lại chương trình. Mức học phí mặc định là 500.000 đồng/tín chỉ; có thể đặt biến môi trường `PRICE_PER_CREDIT` trước khi chạy Học phí.
+**Minh chứng:** Chụp lúc Học phí đã tắt và đăng ký đủ 5 môn, sau đó chụp cửa sổ Học phí khi bật lại và nhận đủ 5 thông báo.
 
-## Bước 4 — Thử tình huống consumer tắt
+![Minh chứng câu 3](evidence/cau-3.png)
 
-Để kiểm tra câu 3, khởi động các chương trình ít nhất một lần để topology (exchange và các queue) được tạo, sau đó dừng Học phí bằng Ctrl+C. Đăng ký năm môn rồi khởi động lại Học phí. Queue bền vững giữ các thông báo trong lúc consumer tắt. Mỗi thông báo có ID riêng; chương trình Học phí lưu các ID đã tính vào `data/processed-notifications.txt` để bỏ qua khi cùng một thông báo được gửi lại.
+## Câu 4. Muốn thêm chương trình Thống kê sĩ số từng môn, có phải sửa chương trình Đăng ký không?
 
-## Giải thích thiết kế
+Không. Tạo một queue mới cho chương trình Thống kê sĩ số, bind queue đó vào cùng fanout exchange và chạy consumer mới. Chương trình Đăng ký tiếp tục gửi thông báo như cũ; exchange sẽ chuyển bản tin đến queue mới.
 
-- `course.registration` là **fanout exchange**: một lần publish được nhân đến mọi queue đã bind.
-- Email, Học phí và Thời khóa biểu có **ba queue bền vững riêng**. Nếu dùng chung một queue, các consumer sẽ chia nhau thông báo theo kiểu competing consumers; mỗi thông báo chỉ tới một consumer.
-- Queue được khai báo bởi chương trình Đăng ký trước khi publish, nên chúng vẫn nhận thông báo trong khi consumer đang tắt. Nếu broker còn mới, chạy Đăng ký để tạo topology trước khi gửi.
-- Thông báo được đánh dấu persistent, publisher chờ publisher confirm, consumer dùng manual ack sau khi xử lý. Nếu consumer dừng trước ack, RabbitMQ có thể giao lại thông báo.
-- Học phí chống cộng trùng bằng `notificationId`. Bản demo ghi ID vào file cục bộ trước khi ack. Với hệ thống thực tế, lưu ID và cập nhật học phí trong cùng transaction của cơ sở dữ liệu để tránh lỗi đúng lúc tiến trình dừng giữa hai thao tác.
-- Lịch sử gửi lại nằm trong `data/notifications.jsonl`; gửi lại giữ nguyên ID để consumer nhận diện đó là cùng một thông báo. Học phí mặc định chỉ tính một lần cho mỗi ID.
+**Minh chứng:** Chụp queue Thống kê đã bind vào exchange và nhận được thông báo sau khi đăng ký môn.
 
-## Trả lời 5 câu hỏi trong slide
+![Minh chứng câu 4](evidence/cau-4.png)
 
-1. **Đăng ký một môn thì cả Email, Học phí, Thời khóa biểu có nhận không?** Có, nếu cả ba queue đã được tạo và bind vào fanout exchange. Chương trình Đăng ký khai báo sẵn cả ba queue trước khi gửi.
-2. **Nếu ba chương trình cùng đọc một queue thì sao?** RabbitMQ phân phối mỗi message cho một consumer trong nhóm; chúng cạnh tranh nhau và không phải cả ba đều nhận. Dùng một queue riêng cho từng chương trình và bind cả ba queue vào fanout exchange.
-3. **Tắt Học phí, đăng ký năm môn rồi bật lại có nhận đủ không?** Có trong cấu hình này nếu queue đã tồn tại và broker còn giữ dữ liệu: queue durable và message persistent. Consumer nhận lại message đang chờ sau khi bật. Nếu queue chưa được tạo hoặc broker bị mất dữ liệu, có thể mất; cần khai báo queue trước, bật persistence cho message, và dùng publisher confirms để chương trình gửi biết broker đã nhận.
-4. **Thêm chương trình Thống kê sĩ số có cần sửa Đăng ký không?** Không. Thêm một queue mới bind vào cùng exchange và một consumer mới đọc queue đó.
-5. **Một thông báo gửi hai lần thì học phí có cộng hai lần không?** Không trong demo: lần gửi lại giữ nguyên `notificationId`, Học phí lưu ID đã tính và bỏ qua ID trùng. Trong ứng dụng thực tế nên lưu ID và nghiệp vụ tính phí nguyên tử trong cơ sở dữ liệu.
+## Câu 5. Một thông báo bị gửi 2 lần: học phí có bị cộng 2 lần không? Sửa thế nào?
 
-## Ảnh minh chứng cần chụp
+Trong chương trình này, không. Khi phát lại, thông báo giữ nguyên `notificationId`. Học phí lưu các ID đã xử lý và bỏ qua ID trùng. Trong ứng dụng thực tế, nên lưu ID thông báo và cập nhật học phí trong cùng một transaction của cơ sở dữ liệu để tránh tính trùng nếu chương trình dừng giữa chừng.
 
-Chụp terminal của ba consumer sau khi đăng ký một môn để thể hiện cùng ID xuất hiện ở cả ba. Chụp thêm lần thử dừng Học phí, phát năm môn, bật lại và lần phát lại ID cũ cho thấy thông báo trùng được bỏ qua.
+**Minh chứng:** Chụp lần phát lại cùng `notificationId` và cửa sổ Học phí hiện thông báo trùng được bỏ qua, không tính tiền lần nữa.
+
+![Minh chứng câu 5](evidence/cau-5.png)
