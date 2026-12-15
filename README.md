@@ -3,7 +3,6 @@
 **Họ và tên:** Trần Thuận Vy
 **MSSV:** 23020717
 
-> Lưu ảnh chụp vào thư mục `evidence` cạnh file này, dùng đúng tên ảnh trong từng mục. Markdown sẽ hiển thị ảnh ngay bên dưới câu trả lời.
 
 ## Câu 1. Đăng ký một môn thì Email, Học phí và Thời khóa biểu có đều nhận được thông báo không?
 
