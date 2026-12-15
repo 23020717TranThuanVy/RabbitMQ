@@ -20,15 +20,17 @@ Cần JDK 17 trở lên và Maven:
 mvn compile
 ```
 
-## Bước 3 — Mở bốn cửa sổ terminal
+## Bước 3 — Mở bốn cửa sổ PowerShell
 
 Trong mỗi cửa sổ, chạy một chương trình từ thư mục dự án:
 
+Script `scripts/run.ps1` tự đặt terminal về UTF-8 để hiển thị tiếng Việt đúng. Chạy mỗi lệnh trong một cửa sổ riêng:
+
 ```powershell
-mvn exec:java "-Dexec.mainClass=vn.edu.demo.EmailProgram"
-mvn exec:java "-Dexec.mainClass=vn.edu.demo.FeeProgram"
-mvn exec:java "-Dexec.mainClass=vn.edu.demo.TimetableProgram"
-mvn exec:java "-Dexec.mainClass=vn.edu.demo.RegistrationProgram"
+.\scripts\run.ps1 EmailProgram
+.\scripts\run.ps1 FeeProgram
+.\scripts\run.ps1 TimetableProgram
+.\scripts\run.ps1 RegistrationProgram
 ```
 
 Nhập môn ở chương trình Đăng ký; ba chương trình còn lại sẽ in thông báo của mình. Chọn `2` trong chương trình Đăng ký để phát lại thông báo cũ. Mã thông báo gốc được giữ trong `data/notifications.jsonl`, nên có thể phát lại sau khi khởi động lại chương trình. Mức học phí mặc định là 500.000 đồng/tín chỉ; có thể đặt biến môi trường `PRICE_PER_CREDIT` trước khi chạy Học phí.
