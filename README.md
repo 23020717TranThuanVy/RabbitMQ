@@ -21,6 +21,8 @@ RabbitMQ xem các consumer trên cùng một queue là nhóm cạnh tranh. Mỗi
 
 ![Minh chứng câu 2](evidence/cau-2.png)
 
+Chỉ một cửa sổ sẽ in thông báo vừa gửi; hai cửa sổ còn lại vẫn chờ. Đây là vì RabbitMQ giao mỗi message cho một consumer trong nhóm cùng đọc một queue, thay vì gửi một bản đến từng chương trình.
+
 ## Câu 3. Tắt Học phí, đăng ký 5 môn rồi bật lại: Học phí có nhận đủ 5 không? Nếu mất thì sửa thế nào?
 
 Có, nếu queue Học phí đã được tạo trước khi tắt chương trình và RabbitMQ vẫn giữ dữ liệu. Queue cần durable, thông báo cần persistent và chương trình gửi nên dùng publisher confirms. Khi Học phí bật lại, RabbitMQ giao các thông báo đang chờ cho consumer. Nếu queue chưa tồn tại lúc gửi hoặc broker mất dữ liệu thì thông báo có thể mất.
